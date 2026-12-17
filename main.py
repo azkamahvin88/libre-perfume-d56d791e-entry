@@ -39,7 +39,9 @@ def output_path():
 
 
 def validate(entry):
+    """Check the 30 g recipe keeps every note, section, and safety step."""
     assert entry.strip() == entry and entry, "entry must be non-empty, unpadded"
+    assert len(entry) == 683, "final Libre recipe is exactly 683 characters"
     assert 1 <= len(entry) <= LIMIT, f"entry length {len(entry)} outside 1-{LIMIT}"
     lowered = entry.lower()
     for note in REQUIRED_NOTES:
@@ -47,6 +49,13 @@ def validate(entry):
     assert "patch-test" in lowered, "missing patch-test safety note"
     amounts = [1.2, 0.6, 0.1, 0.3, 0.8, 0.5, 0.4, 0.3, 0.2, 0.1, 25.5]
     assert abs(sum(amounts) - TOTAL_GRAMS) < 1e-9, "amounts must total 30 g"
+    for section in ("Top:", "Heart:", "Base:", "Carrier:", "Mix:", "Safety:"):
+        assert section in entry, f"recipe missing section: {section}"
+    for amount in ("1.2 g", "0.6 g", "0.8 g", "0.5 g", "25.5 g"):
+        assert amount in entry, f"recipe missing weighed amount: {amount}"
+    assert "ambroxan" in lowered, "ambergris note needs its safe substitute named"
+    assert "14 days" in lowered, "maceration rest must stay in the recipe"
+    assert "24 hours" in lowered, "patch-test wait must stay in the safety note"
     return entry
 
 
